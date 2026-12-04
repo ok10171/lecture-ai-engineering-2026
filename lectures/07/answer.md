@@ -74,11 +74,45 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+     - 動作
+          - 使ったモデル：us.amazon.nova-lite-v1:0
+          - トークン数：入力トークン1, 出力トークン65
+          - 実行時間：ログを確認した時点では2800秒
+     - 公開範囲
+          - URL : 知っている人すべてが使用可能
+          - API : 
+          - サインアップ：terraform.tfvarsにemailを登録した人のみ可能
+          - ログインしないとAWSのCognitoではじかれ，したがってLambdaやBedrockにアクセスできない．そのためチャットサービスにアクセスできない．一方でCloudFrontにはアクセスできるため，URLをもっていさえすればWebサイト自体は表示される．
+     - 構成
+          - 画面の配信
+               - aws_cloudfront_distribution.website
+                    - ユーザが実際にアクセスする公開URL
+          - 画面ファイルの保存
+               - aws_s3_bucket.website
+                    - HTML, JS, CSS, 画像などの画面ファイルを保存
+                    - 一般公開はしておらず，CloudFrontからアクセス
+          - 利用者の認証
+               - aws_cognito_user_pool.chatbot
+                    - 利用者アカウントを管理するCognitoのユーザーデータベース兼認証サービス
+               - aws_cognito_user.allowed
+                    - ここへ登録されている利用者だけがログイン可能
+               - aws_cognito_user_pool_client.
+                    - ブラウザ画面がログインするときに使うCognitoクライアントアプリの設定
+          - API Gateway
+               - aws_api_gateway_authorizer.cognito
+                    - トークンの署名・有効期限・対象ユーザプールを検証
+          - アプリの処理
+               - aws_lambda_function.chat
+          - 回答の生成
+               - aws_lambda_function.chat
+          - ログ
+               - aws_cloudwatch_log_group.chat_lambda
+
+- AI ツールを使った箇所と、自分で確かめた範囲：LLMには.tfファイルを読んで中身を解説してもらった．自分はterraform state listの結果と.tfファイルを比較して何が行われているのかを理解するよう努めた．
+- 気づき・疑問：自分でこうしたサービスを作成する際に，一気にこうしたものを作成するのは難しいと感じた．こまめに確認しながら作成していきたいが，どこから作成してどう検証すればよいか疑問に思った．
 
 ### 実装 の記録
 
